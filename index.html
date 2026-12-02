@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Gestor de Tareas</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <header>
+    <h1>TaskFlow</h1>
+    <p>Organiza y gestiona tus tareas diarias. </p>
+    </header>
+    <main>
+        <section>
+            <h2>Mis tareas</h2>
+            <form id="task-form">
+                <label for="task-input">Nueva tarea</label>
+
+                <input type="text"
+                id="task-input"
+                name="task"
+                placeholder="Escribe una nueva tarea"
+                required>
+
+                <button type="submit">Añadir tarea</button>
+            </form>
+            <div id="task-filters">
+                <button type="button" id="filter-all">Todas</button>
+                <button type="button" id="filter-pending">Pendientes</button>
+                <button type="button" id="filter-completed">Completadas</button>
+            </div>
+            <ul id="task-list"></ul>
+            </section>
+
+            <aside>
+                <h2>Estadisticas</h2>
+                <p>Total de tareas: <span id="total-tasks">0</span></p>
+                <p>Tareas pendientes: <span id="pending-tasks">0</span></p>
+                <p>Tareas completadas: <span id="completed-tasks">0</span></p>
+            </aside>
+    </main>
+    <template id="task-template">
+        <li class="task-item">
+            <input type="checkbox" class="task-checkbox">
+            <span class="task-text"></span>
+            <button type="button" class="delete-task">
+                Eliminar
+            </button>
+        </li>
+    </template>
+    <footer>
+        <p>TaskFlow - Corner Estudios 2026</p>
+    </footer>
+    </body>
+</html>
