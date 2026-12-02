@@ -1,0 +1,196 @@
+@layer theme, base, components, utilities;
+/* Variables de diseño */
+:root {
+    --color-primary: #2563eb;
+    --color-background: #f3f4f6;
+    --color-white: #ffffff;
+    --color-text: #1f2937;
+    --color-border: #d1d5db;
+    --color-success: #16a34a;
+    --color-danger: #dc2626;
+    --border-radius: 12px;
+}
+/* Estilos generales */
+* {
+   @layer base {
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+}
+}
+body {
+    font-family: Arial, sans-serif;
+    background-color: var(--color-background);
+    color: var(--color-text);
+    min-height: 100vh;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+}
+/* Cabecera */
+header {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    padding: 24px 40px;
+    text-align: left;
+}
+header h1 {
+    font-size: 32px;
+    margin-bottom: 4px;
+}
+header p {
+    font-size: 16px;
+}
+/* Paneles de contenido */
+main section,
+main aside {
+    background-color: var(--color-white);
+    border-radius: var(--border-radius);
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+main h2 {
+    font-size: 22px;
+    margin-bottom: 20px;
+}
+/* Formularios de tareas*/
+#task-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+#task-form label {
+    width: 100%;
+    font-weight: bold;
+}
+#task-input {
+    flex: 1;
+    min-width: 0px;
+    padding: 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    font-size: 16px;
+}
+#task-input:focus {
+    outline: 2px solid vat(--color-primary);
+}
+/*Estilos generales de los botones*/
+button {
+    padding: 12px 16px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+#task-form button {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+}
+#task-form button:hover {
+    background-color: #1d4ed8;
+}
+#task-filters button {
+    background-color: var(--color-background);
+    color: var(--color-text);
+}
+#task-filters button:hover,
+#task-filters button.active {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+}
+/* Lista de tareas */
+#task-list {
+    list-style: none;
+    display: flex;
+    flex-direction: colum;
+    gap: 12px;
+}
+.task-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border: 1px sollid var(--color-border);
+    border-radius: 8px;
+}
+.task-checkbox {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--color-success);
+    cursor:pointer;
+}
+.task-text {
+    flex: 1;
+    overflow-wrap:anywhere;
+}
+/* tareas completadas */
+.task-item.completed .task-text {
+    text-decoration: line-through;
+    color: #6b7280;
+}
+/* Botón de eliminar tarea */
+.delete-task {
+    background-color: var(--color-danger);
+    color: var(--color-white);
+}
+.delete.task:hover {
+    background-color: #b91c1c;
+}
+/* Panel de estadísticas */
+aside p {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+aside span {
+    font-weight: bold;
+}
+#total-tasks {
+    color: var(--color-primary);
+}
+#pending-tasks {
+    color: #b45309;
+}
+#completed-tasks {
+    color: var(--color-success);
+}
+
+/* Diseño responsivo  para tablets */
+@media (max-width: 768px) {
+    header {
+        padding: 20px 24px;
+    }
+    main section,
+    main aside {
+        padding: 20px;
+    }
+}
+    /* Diseño responsivo para móviles */
+    @media (max-width: 480px) {
+        header h1 {
+            font-size: 26px;
+}
+header p {
+    font-size: 14px;
+}
+#task-input,
+#task-form button {
+    width: 100%;
+    flex: auto;
+}
+#task-filters button {
+    flex: 1;
+}
+.task-item {
+    flex-wrap: wrap;
+}
+.delete-task {
+    margin-left: auto;
+    }
+}

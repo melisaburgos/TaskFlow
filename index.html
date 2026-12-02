@@ -5,42 +5,50 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TaskFlow - Gestor de Tareas</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="tailwind.css">
     <script src="app.js" defer></script>
 </head>
 <body>
+
     <header>
-    <h1>TaskFlow</h1>
-    <p>Organiza y gestiona tus tareas diarias. </p>
+        <h1>TaskFlow</h1>
+        <p>Organiza y gestiona tus tareas diarias.</p>
     </header>
-    <main>
+
+    <main class="w-full grid grid-cols-1 min-[769px]:grid-cols-[2fr_1fr] gap-6 max-w-[1200px] mx-auto my-6 px-4 min-[769px]:my-8 min-[769px]:px-6">
         <section>
             <h2>Mis tareas</h2>
+
             <form id="task-form">
                 <label for="task-input">Nueva tarea</label>
 
                 <input type="text"
-                id="task-input"
-                name="task"
-                placeholder="Escribe una nueva tarea"
-                required>
+                    id="task-input"
+                    name="task"
+                    placeholder="Escribe una nueva tarea"
+                    required>
 
                 <button type="submit">Añadir tarea</button>
             </form>
-            <div id="task-filters">
+
+            <div id="task-filters" class="flex flex-wrap gap-2 mb-6">
                 <button type="button" id="filter-all">Todas</button>
                 <button type="button" id="filter-pending">Pendientes</button>
                 <button type="button" id="filter-completed">Completadas</button>
             </div>
-            <ul id="task-list"></ul>
-            </section>
 
-            <aside>
-                <h2>Estadisticas</h2>
-                <p>Total de tareas: <span id="total-tasks">0</span></p>
-                <p>Tareas pendientes: <span id="pending-tasks">0</span></p>
-                <p>Tareas completadas: <span id="completed-tasks">0</span></p>
-            </aside>
+            <ul id="task-list"></ul>
+        </section>
+
+        <aside>
+            <h2>Estadísticas</h2>
+            <p>Total de tareas: <span id="total-tasks">0</span></p>
+            <p>Tareas pendientes: <span id="pending-tasks">0</span></p>
+            <p>Tareas completadas: <span id="completed-tasks">0</span></p>
+        </aside>
+
     </main>
+
     <template id="task-template">
         <li class="task-item">
             <input type="checkbox" class="task-checkbox">
@@ -50,8 +58,9 @@
             </button>
         </li>
     </template>
-    <footer>
-        <p>TaskFlow - Corner Estudios 2026</p>
-    </footer>
-    </body>
+ <footer class="mt-auto text-center p-6 text-[#6b7280] text-sm">
+    <p>TaskFlow - Corner Estudios 2026</p>
+</footer>
+
+</body>
 </html>
