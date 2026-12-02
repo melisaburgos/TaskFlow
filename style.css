@@ -194,3 +194,49 @@ header p {
     margin-left: auto;
     }
 }
+/* Accesibilidad mediante teclado */
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+/* Animaciones suaves */
+.task-item {
+    animation: fadeIn 0.25s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+button {
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+/* Accesibilidad para usuarios sensibles al movimiento */
+@media (prefers-reduced-motion: reduce) {
+    .task-item {
+        animation: none;
+    }
+
+    button {
+        transition: none;
+    }
+
+    button:active {
+        transform: none;
+    }
+}
