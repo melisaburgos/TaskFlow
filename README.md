@@ -16,7 +16,7 @@ Permite organizar tareas diarias, gestionar su estado y conservar los datos medi
 
 | Despliegue | URL |
 |------------|-----|
-| Frontend | Pendiente de publicación |
+| Frontend |  [TaskFlow](https://taskflow-sigma-liard.vercel.app) |
 
 ## Características
 
@@ -130,9 +130,16 @@ Los datos se guardan localmente y no requieren una base de datos ni un servidor 
 - Navegación mediante teclado.
 - Diseño responsive mediante Chrome DevTools.
 
-## Desplegar en Vercel
+## Despliegue en Vercel
 
-El despliegue se realizará mediante la conexión del repositorio de GitHub con Vercel.
+Aplicación desplegada correctamente en producción mediante
+la integración de GitHub con Vercel.
+
+URL: https://taskflow-sigma-liard.vercel.app
+
+Se han realizado pruebas funcionales, de accesibilidad,
+diseño responsive y persistencia de datos en producción,
+obteniendo resultados satisfactorios.
 
 ## Documentación de referencia
 
