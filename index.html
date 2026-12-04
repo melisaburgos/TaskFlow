@@ -29,6 +29,15 @@
                     required>
 
                 <button type="submit">Añadir tarea</button>
+
+                <label for="task-description">
+                    Descripción <span class="field-optional">(opcional)</span>
+                </label>
+                <textarea
+                    id="task-description"
+                    name="description"
+                    placeholder="Añade una descripción"
+                    rows="2"></textarea>
             </form>
 
             <div id="task-filters" class="flex flex-wrap gap-2 mb-6">
@@ -45,6 +54,23 @@
             <p>Total de tareas: <span id="total-tasks">0</span></p>
             <p>Tareas pendientes: <span id="pending-tasks">0</span></p>
             <p>Tareas completadas: <span id="completed-tasks">0</span></p>
+
+            <div class="progress">
+                <p class="progress-label">
+                    <span>Progreso</span>
+                    <span id="progress-percent">0%</span>
+                </p>
+                <div
+                    id="progress-track"
+                    class="progress-track"
+                    role="progressbar"
+                    aria-label="Porcentaje de tareas completadas"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="0">
+                    <div id="progress-bar" class="progress-bar"></div>
+                </div>
+            </div>
         </aside>
 
     </main>
@@ -52,7 +78,10 @@
     <template id="task-template">
         <li class="task-item">
             <input type="checkbox" class="task-checkbox">
-            <span class="task-text"></span>
+            <div class="task-content">
+                <span class="task-text"></span>
+                <p class="task-description" hidden></p>
+            </div>
             <button type="button" class="delete-task">
                 Eliminar
             </button>

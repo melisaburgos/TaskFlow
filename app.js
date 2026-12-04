@@ -1,6 +1,7 @@
 // Referencias a los elementos del DOM
 const taskForm = document.getElementById("task-form");
 const taskInput = document.getElementById("task-input");
+const taskDescription = document.getElementById("task-description");
 const taskList = document.getElementById("task-list");
 const taskTemplate = document.getElementById("task-template");
 
@@ -11,6 +12,9 @@ const filterCompleted = document.getElementById("filter-completed");
 const totalTasks = document.getElementById("total-tasks");
 const pendingTasks = document.getElementById("pending-tasks");
 const completedTasks = document.getElementById("completed-tasks");
+const progressBar = document.getElementById("progress-bar");
+const progressTrack = document.getElementById("progress-track");
+const progressPercent = document.getElementById("progress-percent");
 
 // Variables de la aplicación
 const STORAGE_KEY = "taskflow-tasks";
@@ -20,10 +24,24 @@ let currentFilter = "all";
 // Recuperar tareas de LocalStorage
 function loadTasks() {
     try {
+        // Lee el texto guardado en LocalStorage con la clave de las tareas
         const savedTasks = localStorage.getItem(STORAGE_KEY);
+        // Convierte el JSON a un array; si no hay datos, usa una lista vacía
         const data = JSON.parse(savedTasks || "[]");
-        return Array.isArray(data) ? data : [];
+        // Devuelve las tareas solo si el valor recuperado es un array.
+        // Las tareas antiguas no tienen descripción: se conserva el resto y se usa cadena vacía.
+        if (!Array.isArray(data)) {
+            return [];
+        }
+
+        return data
+            .filter(task => task && typeof task === "object")
+            .map(task => ({
+                ...task,
+                description: typeof task.description === "string" ? task.description : ""
+            }));
     } catch (error) {
+        // Si LocalStorage o el JSON fallan, registra el error y evita romper la app
         console.error("Error al recuperar las tareas:", error);
         return [];
     }
@@ -38,10 +56,11 @@ function saveTasks() {
     }
 }
 // Crear nueva tarea 
-function addTask(text) {
+function addTask(text, description) {
     const newTask = {
         id: crypto.randomUUID(),
         text: text,
+        description: description,
         completed: false
     };
 
@@ -93,9 +112,13 @@ function renderTasks(focusId = null) {
         const item = clone.querySelector(".task-item");
         const checkbox = clone.querySelector(".task-checkbox");
         const text = clone.querySelector(".task-text");
+        const description = clone.querySelector(".task-description");
         const deleteButton = clone.querySelector(".delete-task");
 
         text.textContent = task.text;
+        const taskDescriptionText = task.description || "";
+        description.textContent = taskDescriptionText;
+        description.hidden = taskDescriptionText === "";
         checkbox.checked = task.completed;
 checkbox.setAttribute("aria-label", "Cambiar estado de " + task.text);
         deleteButton.setAttribute("aria-label", "Eliminar " + task.text);
@@ -136,8 +159,20 @@ function updateStatistics() {
     pendingTasks.textContent =
         tasks.filter(task => !task.completed).length;
 
-    completedTasks.textContent =
-        tasks.filter(task => task.completed).length;
+    const completedCount = tasks.filter(task => task.completed).length;
+    completedTasks.textContent = completedCount;
+
+    const percent = tasks.length === 0
+        ? 0
+        : Math.round((completedCount / tasks.length) * 100);
+
+    progressBar.style.width = percent + "%";
+    progressPercent.textContent = percent + "%";
+    progressTrack.setAttribute("aria-valuenow", String(percent));
+    progressTrack.setAttribute(
+        "aria-valuetext",
+        percent + "% de tareas completadas"
+    );
 }
 
 // Actualizar el filtro seleccionado
@@ -160,12 +195,13 @@ taskForm.addEventListener("submit", (event) => {
     event.preventDefault();
 
     const text = taskInput.value.trim();
+    const description = taskDescription.value.trim();
 
     if (text === "") {
         return;
     }
 
- addTask(text);
+ addTask(text, description);
 
  taskForm.reset();
     taskInput.focus();
