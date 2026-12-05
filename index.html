@@ -38,12 +38,37 @@
                     name="description"
                     placeholder="Añade una descripción"
                     rows="2"></textarea>
+
+                <label for="task-priority">Prioridad</label>
+                <select id="task-priority" name="priority">
+                    <option value="high">Alta</option>
+                    <option value="medium" selected>Media</option>
+                    <option value="low">Baja</option>
+                </select>
             </form>
+
+            <div class="task-search">
+                <label for="task-search-input">Buscar tareas</label>
+                <input
+                    type="search"
+                    id="task-search-input"
+                    name="search"
+                    placeholder="Buscar por título o descripción"
+                    autocomplete="off">
+                <p id="task-search-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
+            </div>
 
             <div id="task-filters" class="flex flex-wrap gap-2 mb-6">
                 <button type="button" id="filter-all">Todas</button>
                 <button type="button" id="filter-pending">Pendientes</button>
                 <button type="button" id="filter-completed">Completadas</button>
+            </div>
+
+            <div id="priority-filters" class="flex flex-wrap gap-2 mb-6" role="group" aria-label="Filtrar por prioridad">
+                <button type="button" id="priority-filter-all">Todas</button>
+                <button type="button" id="priority-filter-high">Alta</button>
+                <button type="button" id="priority-filter-medium">Media</button>
+                <button type="button" id="priority-filter-low">Baja</button>
             </div>
 
             <ul id="task-list"></ul>
@@ -79,12 +104,39 @@
         <li class="task-item">
             <input type="checkbox" class="task-checkbox">
             <div class="task-content">
-                <span class="task-text"></span>
-                <p class="task-description" hidden></p>
+                <div class="task-display">
+                    <span class="task-text"></span>
+                    <span class="task-priority"></span>
+                    <p class="task-description" hidden></p>
+                </div>
+                <form class="task-edit-form" hidden>
+                    <label class="edit-field">
+                        Título
+                        <input type="text" class="edit-task-title" required>
+                    </label>
+                    <label class="edit-field">
+                        Descripción <span class="field-optional">(opcional)</span>
+                        <textarea class="edit-task-description" rows="2"></textarea>
+                    </label>
+                    <label class="edit-field">
+                        Prioridad
+                        <select class="edit-task-priority" required>
+                            <option value="high">Alta</option>
+                            <option value="medium">Media</option>
+                            <option value="low">Baja</option>
+                        </select>
+                    </label>
+                    <p class="edit-error" role="alert" hidden></p>
+                    <div class="task-edit-actions">
+                        <button type="submit" class="save-task">Guardar</button>
+                        <button type="button" class="cancel-edit">Cancelar</button>
+                    </div>
+                </form>
             </div>
-            <button type="button" class="delete-task">
-                Eliminar
-            </button>
+            <div class="task-actions">
+                <button type="button" class="edit-task">Editar</button>
+                <button type="button" class="delete-task">Eliminar</button>
+            </div>
         </li>
     </template>
  <footer class="mt-auto text-center p-6 text-[#6b7280] text-sm">
