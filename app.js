@@ -55,12 +55,24 @@ function saveTasks() {
         console.error("Error al guardar las tareas:", error);
     }
 }
-// Crear nueva tarea 
-function addTask(text, description) {
+/**
+ * Crea una nueva tarea y actualiza la aplicación.
+ * @param {string} text - Título de la tarea.
+ * @param {string} description - Descripción opcional.
+ */
+function addTask(text, description = "") {
+    if (typeof text !== "string" || text.trim() === "") {
+        return;
+    }
+
+    if (typeof description !== "string") {
+        return;
+    }
+
     const newTask = {
         id: crypto.randomUUID(),
-        text: text,
-        description: description,
+        text: text.trim(),
+        description: description.trim(),
         completed: false
     };
 
@@ -69,10 +81,13 @@ function addTask(text, description) {
     if (currentFilter === "completed") {
         currentFilter = "all";
     }
+
     saveTasks();
     renderTasks();
 }
-// Cmbiar el estado de una tarea
+
+
+// Cambiar el estado de una tarea
 function toggleTask(id) {
     const task = tasks.find(task => task.id === id);
     if (task) {
@@ -154,20 +169,21 @@ checkbox.setAttribute("aria-label", "Cambiar estado de " + task.text);
 
 // Actualizar las estadísticas
 function updateStatistics() {
-    totalTasks.textContent = tasks.length;
-
-    pendingTasks.textContent =
-        tasks.filter(task => !task.completed).length;
-
+    const total = tasks.length;
     const completedCount = tasks.filter(task => task.completed).length;
-    completedTasks.textContent = completedCount;
+    const pendingCount = total - completedCount;
 
-    const percent = tasks.length === 0
+    const percent = total === 0
         ? 0
-        : Math.round((completedCount / tasks.length) * 100);
+        : Math.round((completedCount / total) * 100);
+
+    totalTasks.textContent = total;
+    pendingTasks.textContent = pendingCount;
+    completedTasks.textContent = completedCount;
 
     progressBar.style.width = percent + "%";
     progressPercent.textContent = percent + "%";
+
     progressTrack.setAttribute("aria-valuenow", String(percent));
     progressTrack.setAttribute(
         "aria-valuetext",
@@ -206,18 +222,15 @@ taskForm.addEventListener("submit", (event) => {
  taskForm.reset();
     taskInput.focus();
     });
-    // Eventos de los filtros
-filterAll.addEventListener("click", () => {
-    currentFilter = "all";
+ // Cambiar el filtro seleccionado
+function changeFilter(filter) {
+    currentFilter = filter;
     renderTasks();
-});
-filterPending.addEventListener("click", () => {
-    currentFilter = "pending";
-    renderTasks();
-});
-filterCompleted.addEventListener("click", () => {
-    currentFilter = "completed";
-    renderTasks();
-});
+}
+
+// Eventos de los filtros
+filterAll.addEventListener("click", () => changeFilter("all"));
+filterPending.addEventListener("click", () => changeFilter("pending"));
+filterCompleted.addEventListener("click", () => changeFilter("completed"));
 // Inicializar la aplicación
-renderTasks();
+renderTasks();  
