@@ -91,6 +91,48 @@ main h2 {
     font-size: 16px;
     resize: vertical;
 }
+#task-priority {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background-color: var(--color-white);
+    color: var(--color-text);
+    font-size: 16px;
+}
+.task-search {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+.task-search label {
+    font-weight: bold;
+}
+#task-search-input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    font-size: 16px;
+}
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+.empty-state {
+    padding: 16px;
+    color: #6b7280;
+    text-align: center;
+}
 /*Estilos generales de los botones*/
 button {
     padding: 12px 16px;
@@ -112,8 +154,14 @@ button {
     background-color: var(--color-background);
     color: var(--color-text);
 }
+#priority-filters button {
+    background-color: var(--color-background);
+    color: var(--color-text);
+}
 #task-filters button:hover,
-#task-filters button.active {
+#task-filters button.active,
+#priority-filters button:hover,
+#priority-filters button.active {
     background-color: var(--color-primary);
     color: var(--color-white);
 }
@@ -145,8 +193,89 @@ button {
     flex-direction: column;
     gap: 4px;
 }
+.task-item.editing {
+    align-items: flex-start;
+}
+.task-display:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.task-edit-form:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+}
+.edit-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-weight: bold;
+}
+.edit-task-title,
+.edit-task-description,
+.edit-task-priority {
+    width: 100%;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    font: inherit;
+}
+.edit-task-description {
+    resize: vertical;
+}
+.edit-error {
+    color: var(--color-danger);
+    font-weight: bold;
+}
+.task-edit-actions,
+.task-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.task-edit-actions .save-task,
+.edit-task {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+}
+.task-edit-actions .cancel-edit {
+    background-color: var(--color-background);
+    color: var(--color-text);
+}
+.task-edit-actions .save-task:hover,
+.edit-task:hover {
+    background-color: #1d4ed8;
+}
+.task-edit-actions .cancel-edit:hover {
+    background-color: #e5e7eb;
+}
+.task-actions {
+    margin-left: auto;
+}
 .task-text {
     overflow-wrap:anywhere;
+}
+.task-priority {
+    width: fit-content;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: bold;
+}
+.task-priority.priority-high {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+.task-priority.priority-medium {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+.task-priority.priority-low {
+    background-color: #dcfce7;
+    color: #166534;
 }
 .task-description {
     font-size: 14px;
@@ -229,7 +358,9 @@ header p {
     font-size: 14px;
 }
 #task-input,
+#task-search-input,
 #task-description,
+#task-priority,
 #task-form button {
     width: 100%;
     flex: auto;
@@ -237,20 +368,25 @@ header p {
 #task-form button {
     order: 1;
 }
-#task-filters button {
+#task-filters button,
+#priority-filters button {
     flex: 1;
 }
 .task-item {
     flex-wrap: wrap;
 }
 .delete-task {
-    margin-left: auto;
+    margin-left: 0;
     }
 }
 /* Accesibilidad mediante teclado */
 button:focus-visible,
 input:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+select:focus-visible,
+.edit-task-title:focus-visible,
+.edit-task-description:focus-visible,
+.edit-task-priority:focus-visible {
     outline: 3px solid var(--color-primary);
     outline-offset: 3px;
 }
