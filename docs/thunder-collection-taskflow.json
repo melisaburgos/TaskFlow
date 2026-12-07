@@ -1,0 +1,90 @@
+{
+    "clientName": "Thunder Client",
+    "collectionName": "TaskFlow - API REST",
+    "collectionId": "2f8556e9-abf1-48da-8e93-e4c62a71d005",
+    "dateExported": "2026-12-07T17:28:02.592Z",
+    "version": "1.4",
+    "folders": [],
+    "requests": [
+        {
+            "_id": "2504c382-4441-40e3-9be0-33eedbc2d075",
+            "colId": "2f8556e9-abf1-48da-8e93-e4c62a71d005",
+            "containerId": "",
+            "name": "DELETE - Eliminar tarea inexistente",
+            "url": "http://localhost:3000/api/v1/tasks/1796662333317",
+            "method": "DELETE",
+            "sortNum": 10000,
+            "created": "2026-12-07T17:02:41.225Z",
+            "modified": "2026-12-07T17:02:41.225Z",
+            "headers": []
+        },
+        {
+            "_id": "cffeaee5-50ce-4b68-9c3d-a2b182814464",
+            "colId": "2f8556e9-abf1-48da-8e93-e4c62a71d005",
+            "containerId": "",
+            "name": "GET - Consultar todas las tareas",
+            "url": "http://localhost:3000/api/v1/tasks",
+            "method": "GET",
+            "sortNum": 20000,
+            "created": "2026-12-07T17:04:09.581Z",
+            "modified": "2026-12-07T17:04:09.581Z",
+            "headers": []
+        },
+        {
+            "_id": "eae52619-0d99-4601-bb5a-e37e49c0808d",
+            "colId": "2f8556e9-abf1-48da-8e93-e4c62a71d005",
+            "containerId": "",
+            "name": "POST - Crear tarea sin título",
+            "url": "http://localhost:3000/api/v1/tasks",
+            "method": "POST",
+            "sortNum": 30000,
+            "created": "2026-12-07T17:05:03.718Z",
+            "modified": "2026-12-07T17:05:03.718Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{",
+                    "    \"prioridad\": 1",
+                    "}"
+                ],
+                "form": []
+            }
+        },
+        {
+            "_id": "ad78ca6c-8ac1-42cb-8bf8-5a71d327223d",
+            "colId": "2f8556e9-abf1-48da-8e93-e4c62a71d005",
+            "containerId": "",
+            "name": "POST - Crear tarea válida",
+            "url": "http://localhost:3000/api/v1/tasks",
+            "method": "POST",
+            "sortNum": 40000,
+            "created": "2026-12-07T17:09:14.799Z",
+            "modified": "2026-12-07T17:09:14.799Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{",
+                    "    \"titulo\": \"Prueba de integración TaskFlow\",",
+                    "    \"prioridad\": 1",
+                    "}"
+                ],
+                "form": []
+            }
+        },
+        {
+            "_id": "bdd0c0d3-da3b-4bdd-a617-0de3e8654bef",
+            "colId": "2f8556e9-abf1-48da-8e93-e4c62a71d005",
+            "containerId": "",
+            "name": "DELETE - Eliminar tarea existente",
+            "url": "http://localhost:3000/api/v1/tasks/1796663289890",
+            "method": "DELETE",
+            "sortNum": 50000,
+            "created": "2026-12-07T17:19:07.983Z",
+            "modified": "2026-12-07T17:19:07.983Z",
+            "headers": []
+        }
+    ],
+    "ref": "FG--Buln_xb_R87hwl_E32vbJdi5PtCJHCldr1k-5mmM6BYJoKH1qJ8Ta9-K269JvEqEGE6tSzzQug4LlN99-g"
+}

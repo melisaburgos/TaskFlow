@@ -6,7 +6,8 @@ function obtenerTodas(req, res) {
     res.status(200).json(tareas);
 }
 function crearTarea(req, res) {
-    const { titulo } = req.body;
+    const { titulo } = req.body || {};
+    
 
     if (!titulo || typeof titulo !== 'string' || titulo.trim() === '') {
         return res.status(400).json({
