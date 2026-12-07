@@ -434,3 +434,29 @@ button:active {
         transition: none;
     }
 }
+/* Estados de comunicación con la API */
+#network-status {
+    padding: 10px 12px;
+    margin: 12px 0;
+    border-radius: 6px;
+    font-size: 0.9rem;
+}
+
+#network-status:empty {
+    display: none;
+}
+
+#network-status[data-state="loading"] {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}
+
+#network-status[data-state="success"] {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+#network-status[data-state="error"] {
+    background-color: #fee2e2;
+    color: #991b1b;
+}

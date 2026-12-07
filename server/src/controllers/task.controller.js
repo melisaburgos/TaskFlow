@@ -8,7 +8,6 @@ function obtenerTodas(req, res) {
 function crearTarea(req, res) {
     const { titulo } = req.body || {};
     
-
     if (!titulo || typeof titulo !== 'string' || titulo.trim() === '') {
         return res.status(400).json({
             error: 'El título es obligatorio'
@@ -26,8 +25,61 @@ function eliminarTarea(req, res) {
 
     res.status(204).send();
 }
+function actualizarTarea(req, res) {
+    const { id } = req.params;
+    const { titulo, descripcion, prioridad, completada } = req.body || {};
+
+    const cambios = {};
+
+    if (titulo !== undefined) {
+        if (typeof titulo !== 'string' || titulo.trim() === '') {
+            return res.status(400).json({
+                error: 'El título es obligatorio'
+            });
+        }
+        cambios.titulo = titulo.trim();
+    }
+
+    if (descripcion !== undefined) {
+        if (typeof descripcion !== 'string') {
+            return res.status(400).json({
+                error: 'Descripción no válida'
+            });
+        }
+        cambios.descripcion = descripcion.trim();
+    }
+
+    if (prioridad !== undefined) {
+        if (!['high', 'medium', 'low'].includes(prioridad)) {
+            return res.status(400).json({
+                error: 'Prioridad no válida'
+            });
+        }
+        cambios.prioridad = prioridad;
+    }
+
+    if (completada !== undefined) {
+        if (typeof completada !== 'boolean') {
+            return res.status(400).json({
+                error: 'Estado no válido'
+            });
+        }
+        cambios.completada = completada;
+    }
+
+    if (Object.keys(cambios).length === 0) {
+        return res.status(400).json({
+            error: 'No hay campos válidos para actualizar'
+        });
+    }
+
+    const tarea = taskService.actualizarTarea(id, cambios);
+
+    res.status(200).json(tarea);
+}
 module.exports = {
     obtenerTodas,
     crearTarea,
-    eliminarTarea
+    eliminarTarea,
+    actualizarTarea
 };

@@ -2,7 +2,7 @@
     "clientName": "Thunder Client",
     "collectionName": "TaskFlow - API REST",
     "collectionId": "2f8556e9-abf1-48da-8e93-e4c62a71d005",
-    "dateExported": "2026-12-07T17:28:02.592Z",
+    "dateExported": "2026-12-07T18:38:41.428Z",
     "version": "1.4",
     "folders": [],
     "requests": [
@@ -84,7 +84,31 @@
             "created": "2026-12-07T17:19:07.983Z",
             "modified": "2026-12-07T17:19:07.983Z",
             "headers": []
+        },
+        {
+            "_id": "579b51a7-450c-44a9-a022-cc17e3d58e14",
+            "colId": "2f8556e9-abf1-48da-8e93-e4c62a71d005",
+            "containerId": "",
+            "name": "PATCH - Actualizar tarea existente",
+            "url": "http://localhost:3000/api/v1/tasks/1796668506273",
+            "method": "PATCH",
+            "sortNum": 60000,
+            "created": "2026-12-07T18:37:03.248Z",
+            "modified": "2026-12-07T18:37:03.248Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{",
+                    "    \"titulo\": \"Tarea actualizada correctamente\",",
+                    "    \"descripcion\": \"Prueba de edición y cambio de estado\",",
+                    "    \"prioridad\": \"high\",",
+                    "    \"completada\": true",
+                    "}"
+                ],
+                "form": []
+            }
         }
     ],
-    "ref": "FG--Buln_xb_R87hwl_E32vbJdi5PtCJHCldr1k-5mmM6BYJoKH1qJ8Ta9-K269JvEqEGE6tSzzQug4LlN99-g"
+    "ref": "FG--Buln_xb_R87hwl_E38-RN0rFveA4bHUGEr_5AnpuM0Z2J8CmzJqL7iUOp_N4NimHyr0aL5QmHJYBjIISeg"
 }
