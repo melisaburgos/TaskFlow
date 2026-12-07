@@ -403,13 +403,23 @@ Los errores HTTP 400 y 500 del frontend se han comprobado mediante simulaciones 
 
 ## Despliegue
 
-La versión frontend inicial del proyecto fue desplegada mediante Vercel.
+## Despliegue y acceso a la aplicación
 
-URL: https://taskflow-sigma-liard.vercel.app
+| Entorno | Dirección | Descripción |
+|---------|-----------|-------------|
+| Producción — Vercel | [TaskFlow](https://taskflow-sigma-liard.vercel.app) | Versión pública anterior operativa |
+| Frontend local | http://127.0.0.1:5500/index.html | Interfaz actualizada de la Fase 3 |
+| Backend local | http://localhost:3000/api/v1/tasks | API REST desarrollada con Node.js y Express |
 
-La arquitectura cliente-servidor de la Fase 3 se ejecuta y verifica actualmente en un entorno local.
+La versión pública de Vercel permanece operativa mientras se continúa desarrollando la arquitectura cliente-servidor.
 
-Para utilizar esta nueva versión desde Internet será necesario desplegar también el backend y configurar la URL de la API.
+La publicación automática en el dominio de producción se ha desactivado para evitar que los cambios en desarrollo afecten a la versión pública.
+
+Para ejecutar la versión de la Fase 3 es necesario iniciar el backend mediante `npm run dev` y el frontend mediante Live Server.
+
+La publicación de la nueva versión completa se realizará cuando el backend esté preparado para su despliegue en Internet.
+
+
 
 ## Documentación de referencia
 
