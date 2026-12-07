@@ -20,8 +20,22 @@ function eliminarTarea(id) {
     }
     tasks.splice(indice, 1);
 }
+function actualizarTarea(id, data) {
+    const tarea = tasks.find(
+        tarea => tarea.id === Number(id)
+    );
+
+    if (!tarea) {
+        throw new Error('NOT_FOUND');
+    }
+
+    Object.assign(tarea, data);
+
+    return tarea;
+}
 module.exports = {
     obtenerTodas,
     crearTarea,
-    eliminarTarea
+    eliminarTarea,
+    actualizarTarea
 };

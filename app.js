@@ -1,3 +1,9 @@
+import {
+    getTasks,
+    createTask,
+    updateTask,
+    deleteTask as removeTaskFromApi
+} from "./src/api/client.js";
 // Referencias a los elementos del DOM
 const taskForm = document.getElementById("task-form");
 const taskInput = document.getElementById("task-input");
@@ -24,131 +30,149 @@ const progressTrack = document.getElementById("progress-track");
 const progressPercent = document.getElementById("progress-percent");
 
 // Variables de la aplicación
-const STORAGE_KEY = "taskflow-tasks";
 const PRIORITIES = ["high", "medium", "low"];
+
 const PRIORITY_LABELS = {
     high: "Alta",
     medium: "Media",
     low: "Baja"
 };
-let tasks = loadTasks();
+
+const networkStatus = document.getElementById("network-status");
+
+let tasks = [];
 let currentFilter = "all";
 let currentPriorityFilter = "all";
 let editingTaskId = null;
+let networkBusy = false;
 
-// Recuperar tareas de LocalStorage
-function loadTasks() {
-    try {
-        // Lee el texto guardado en LocalStorage con la clave de las tareas
-        const savedTasks = localStorage.getItem(STORAGE_KEY);
-        // Convierte el JSON a un array; si no hay datos, usa una lista vacía
-        const data = JSON.parse(savedTasks || "[]");
-        // Devuelve las tareas solo si el valor recuperado es un array.
-        // Las tareas antiguas no tienen descripción: se conserva el resto y se usa cadena vacía.
-        if (!Array.isArray(data)) {
-            return [];
-        }
-
-        let needsPriorityMigration = false;
-        const loadedTasks = data
-            .filter(task => task && typeof task === "object")
-            .map(task => {
-                const priority = PRIORITIES.includes(task.priority)
-                    ? task.priority
-                    : "medium";
-
-                if (priority !== task.priority) {
-                    needsPriorityMigration = true;
-                }
-
-                return {
-                    ...task,
-                    description: typeof task.description === "string" ? task.description : "",
-                    priority
-                };
-            });
-
-        if (needsPriorityMigration) {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(loadedTasks));
-            } catch (error) {
-                console.error("Error al guardar la prioridad predeterminada:", error);
-            }
-        }
-
-        return loadedTasks;
-    } catch (error) {
-        // Si LocalStorage o el JSON fallan, registra el error y evita romper la app
-        console.error("Error al recuperar las tareas:", error);
-        return [];
-    }
+// Adaptar los datos del backend al frontend
+function normalizeTask(task) {
+    return {
+        id: task.id,
+        text: task.titulo,
+        description: task.descripcion || "",
+        priority: PRIORITIES.includes(task.prioridad)
+            ? task.prioridad
+            : "medium",
+        completed: task.completada === true
+    };
 }
 
-// Guardar tareas en LocalStorage
-function saveTasks() {
-    try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-        return true;
-    } catch (error) {
-        console.error("Error al guardar las tareas:", error);
+// Mostrar el estado de la comunicación
+function setNetworkStatus(message, state) {
+    networkStatus.textContent = message;
+    networkStatus.dataset.state = state;
+}
+// Controlar los botones durante las peticiones
+function setNetworkBusy(busy) {
+    networkBusy = busy;
+
+    taskForm.querySelector('button[type="submit"]').disabled = busy;
+
+    taskList.querySelectorAll("button, input, textarea, select")
+        .forEach(control => {
+            control.disabled = busy ||
+                (control.matches(".task-checkbox") &&
+                control.closest(".task-item").classList.contains("editing"));
+        });
+}
+// Gestionar las operaciones de red
+async function runNetwork(action, successMessage) {
+    if (networkBusy) {
         return false;
     }
+
+setNetworkBusy(true);
+    setNetworkStatus("Procesando petición...", "loading");
+
+    try {
+        await action();
+        setNetworkStatus(successMessage, "success");
+        return true;
+    } catch (error) {
+        const message = error instanceof TypeError
+            ? "No se pudo conectar con el servidor."
+            : error.message;
+
+        setNetworkStatus(message, "error");
+        return false;
+    } finally {
+        setNetworkBusy(false);
+    }
 }
-/**
- * Crea una nueva tarea y actualiza la aplicación.
- * @param {string} text - Título de la tarea.
- * @param {string} description - Descripción opcional.
- * @param {"high"|"medium"|"low"} priority - Prioridad de la tarea.
- */
-function addTask(text, description = "", priority = "medium") {
+
+// Recuperar tareas desde la API
+async function loadTasks() {
+    return runNetwork(async () => {
+        const data = await getTasks();
+        tasks = data.map(normalizeTask);
+        renderTasks();
+    }, "Tareas cargadas correctamente.");
+}
+
+// Crear una tarea
+async function addTask(text, description = "", priority = "medium") {
     if (typeof text !== "string" || text.trim() === "") {
-        return;
+        return false;
     }
 
     if (typeof description !== "string") {
-        return;
+        return false;
     }
 
     if (!PRIORITIES.includes(priority)) {
         priority = "medium";
     }
 
-    const newTask = {
-        id: crypto.randomUUID(),
-        text: text.trim(),
-        description: description.trim(),
-        priority,
-        completed: false
-    };
+    return runNetwork(async () => {
+        const newTask = await createTask({
+            titulo: text.trim(),
+            descripcion: description.trim(),
+            prioridad: priority
+        });
 
-    tasks.push(newTask);
+        tasks.push(normalizeTask(newTask));
 
-    if (currentFilter === "completed") {
-        currentFilter = "all";
-    }
+        if (currentFilter === "completed") {
+            currentFilter = "all";
+        }
 
-    saveTasks();
-    renderTasks();
+        renderTasks();
+    }, "Tarea creada correctamente.");
 }
-
 
 // Cambiar el estado de una tarea
-function toggleTask(id) {
+async function toggleTask(id) {
     const task = tasks.find(task => task.id === id);
-    if (task) {
-        task.completed = !task.completed;
-        saveTasks();
-        renderTasks(id);
+
+    if (!task) {
+        return false;
     }
 
+    return runNetwork(async () => {
+        const updatedTask = await updateTask(id, {
+            completada: !task.completed
+        });
+
+        Object.assign(task, normalizeTask(updatedTask));
+
+        renderTasks(id);
+    }, "Estado actualizado correctamente.");
 }
+
 // Eliminar una tarea
-function deleteTask(id) {
-    tasks = tasks.filter(task => task.id !== id);
-    saveTasks();
-    renderTasks();
-    taskInput.focus();
+async function deleteTask(id) {
+    return runNetwork(async () => {
+        await removeTaskFromApi(id);
+
+        tasks = tasks.filter(task => task.id !== id);
+
+        renderTasks();
+        taskInput.focus();
+    }, "Tarea eliminada correctamente.");
 }
+
 // Filtrar las tareas
 function getFilteredTasks() {
     let filteredTasks = tasks;
@@ -185,16 +209,9 @@ function normalizeSearchText(text) {
         .toLowerCase();
 }
 
-/**
- * Actualiza una tarea existente y devuelve si los cambios se guardaron.
- * @param {string} id - Identificador de la tarea.
- * @param {string} title - Nuevo título obligatorio.
- * @param {string} description - Nueva descripción opcional.
- * @param {"high"|"medium"|"low"} priority - Nueva prioridad.
- * @returns {boolean}
- */
-function editTask(id, title, description, priority) {
+async function editTask(id, title, description, priority) {
     const task = tasks.find(task => task.id === id);
+
     if (
         !task ||
         typeof title !== "string" ||
@@ -205,24 +222,19 @@ function editTask(id, title, description, priority) {
         return false;
     }
 
-    const previousValues = {
-        text: task.text,
-        description: task.description,
-        priority: task.priority
-    };
+    return runNetwork(async () => {
+        const updatedTask = await updateTask(id, {
+            titulo: title.trim(),
+            descripcion: description.trim(),
+            prioridad: priority
+        });
 
-    task.text = title.trim();
-    task.description = description.trim();
-    task.priority = priority;
+        Object.assign(task, normalizeTask(updatedTask));
 
-    if (!saveTasks()) {
-        Object.assign(task, previousValues);
-        return false;
-    }
+        editingTaskId = null;
+        renderTasks(id, ".edit-task");
 
-    editingTaskId = null;
-    renderTasks(id, ".edit-task");
-    return true;
+    }, "Tarea editada correctamente.");
 }
 
 // Mostrar las tareas en el DOM
@@ -288,19 +300,23 @@ checkbox.setAttribute("aria-label", "Cambiar estado de " + task.text);
             editPriority.value = task.priority;
         }
 
-        checkbox.addEventListener("change", () => {
-            toggleTask(task.id);
-        });
+        checkbox.addEventListener("change", async () => {
+    const updated = await toggleTask(task.id);
+
+    if (!updated) {
+        checkbox.checked = task.completed;
+    }
+});
 
         editButton.addEventListener("click", () => {
             editingTaskId = task.id;
             renderTasks(task.id, ".edit-task-title");
         });
 
-        editForm.addEventListener("submit", event => {
+        editForm.addEventListener("submit", async event => {
             event.preventDefault();
 
-            if (!editTask(task.id, editTitle.value, editDescription.value, editPriority.value)) {
+            if (!(await editTask(task.id, editTitle.value, editDescription.value, editPriority.value))) {
                 const titleIsInvalid = editTitle.value.trim() === "";
                 editTitle.setAttribute("aria-invalid", String(titleIsInvalid));
                 editError.textContent = titleIsInvalid
@@ -397,7 +413,7 @@ function updatePriorityFilters() {
     });
 }
 // Evento para añadir tareas
-taskForm.addEventListener("submit", (event) => {
+taskForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     const text = taskInput.value.trim();
@@ -408,11 +424,13 @@ taskForm.addEventListener("submit", (event) => {
         return;
     }
 
- addTask(text, description, priority);
+    const created = await addTask(text, description, priority);
 
- taskForm.reset();
-    taskInput.focus();
-    });
+    if (created) {
+        taskForm.reset();
+        taskInput.focus();
+    }
+});
  // Cambiar el filtro seleccionado
 function changeFilter(filter) {
     currentFilter = filter;
@@ -437,4 +455,4 @@ taskSearchInput.addEventListener("input", () => {
     renderTasks();
 });
 // Inicializar la aplicación
-renderTasks();  
+loadTasks();
