@@ -2,12 +2,14 @@
   "name": "taskflow",
   "version": "1.0.0",
   "description": "![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white) ![CSS](https://img.shields.io/badge/css-%23663399?style=for-the-badge&logo=CSS&logoColor=white) ![javaScript](https://img.shields.io/badge/javascript-%23F7DF1E?style=for-the-badge&logo=javaScript&logoColor=black) ![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2306B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white) ![GitHub](https://img.shields.io/badge/github-%23181717?style=for-the-badge&logo=github&logoColor=white) ![Git](https://img.shields.io/badge/git-%23F03C2E?style=for-the-badge&logo=git&logoColor=white) ![Vercel](https://img.shields.io/badge/vercel-%23000000?style=for-the-badge&logo=vercel&logoColor=white)",
-  "main": "app.js",
+  "main": "index.js",
   "directories": {
     "doc": "docs"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node index.js",
+    "dev": "nodemon index.js"
   },
   "repository": {
     "type": "git",
@@ -23,6 +25,12 @@
   "homepage": "https://github.com/melisaburgos/TaskFlow#readme",
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",
+    "nodemon": "^3.1.14",
     "tailwindcss": "^4.3.5"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
   }
 }
