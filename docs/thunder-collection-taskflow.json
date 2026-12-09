@@ -45,7 +45,7 @@
                 "type": "json",
                 "raw": [
                     "{",
-                    "    \"prioridad\": 1",
+                   "    \"prioridad\": \"high\",",
                     "}"
                 ],
                 "form": []
@@ -67,7 +67,7 @@
                 "raw": [
                     "{",
                     "    \"titulo\": \"Prueba de integración TaskFlow\",",
-                    "    \"prioridad\": 1",
+                  "    \"prioridad\": \"high\",",
                     "}"
                 ],
                 "form": []

@@ -5,16 +5,37 @@ function obtenerTodas(req, res) {
 
     res.status(200).json(tareas);
 }
+
 function crearTarea(req, res) {
-    const { titulo } = req.body || {};
-    
-    if (!titulo || typeof titulo !== 'string' || titulo.trim() === '') {
+    const {
+        titulo,
+        descripcion = '',
+        prioridad = 'medium'
+    } = req.body || {};
+
+    if (typeof titulo !== 'string' || titulo.trim() === '') {
         return res.status(400).json({
             error: 'El título es obligatorio'
         });
     }
 
-    const nuevaTarea = taskService.crearTarea(req.body);
+    if (typeof descripcion !== 'string') {
+        return res.status(400).json({
+            error: 'Descripción no válida'
+        });
+    }
+
+    if (!['high', 'medium', 'low'].includes(prioridad)) {
+        return res.status(400).json({
+            error: 'Prioridad no válida'
+        });
+    }
+
+    const nuevaTarea = taskService.crearTarea({
+        titulo: titulo.trim(),
+        descripcion: descripcion.trim(),
+        prioridad
+    });
 
     res.status(201).json(nuevaTarea);
 }

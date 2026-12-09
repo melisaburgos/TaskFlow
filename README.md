@@ -61,8 +61,8 @@ El proyecto ha evolucionado desde una aplicación frontend con almacenamiento lo
 | npm | Gestión de dependencias |
 | Thunder Client | Pruebas de integración de la API |
 | Chrome DevTools | Pruebas y depuración |
-| Live Server | Ejecución local del frontend |
-| Vercel | Despliegue de la versión frontend inicial |
+| Vercel | Despliegue integrado del frontend y backend |
+
 
 ---
 
@@ -102,43 +102,55 @@ flowchart TD
 
 ## Estructura del proyecto
 
+## Estructura del proyecto
+
 ```text
 TaskFlow/
-├── index.html
-├── style.css
-├── app.js
-├── tailwind-input.css
-├── tailwind.css
-├── package.json
-├── package-lock.json
-├── .gitignore
-├── src/
-│   └── api/
-│       └── client.js
-├── server/
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── .env
+├── public/
+│   ├── index.html
+│   ├── app.js
+│   ├── style.css
+│   ├── tailwind.css
 │   └── src/
-│       ├── index.js
+│       └── api/
+│           └── client.js
+├── server/
+│   ├── .env.example
+│   └── src/
 │       ├── config/
 │       │   └── env.js
-│       ├── routes/
-│       │   └── task.routes.js
 │       ├── controllers/
 │       │   └── task.controller.js
+│       ├── routes/
+│       │   └── task.routes.js
 │       └── services/
 │           └── task.service.js
 ├── docs/
 │   ├── ai/
 │   ├── design/
-│   │   └── wireframe-taskflow.png
+│   ├── backend-api.md
 │   ├── pruebas-api.md
 │   └── thunder-collection-taskflow.json
+├── .gitignore
+├── index.js
+├── package.json
+├── package-lock.json
+├── tailwind-input.css
+├── vercel.json
 └── README.md
 ```
 
-El archivo `.env` se crea localmente y está excluido del repositorio mediante `.gitignore`.
+- `public/`: archivos del frontend.
+- `server/`: arquitectura y lógica del backend.
+- `docs/`: documentación técnica, diseño y pruebas.
+- `index.js`: punto de entrada de Express.
+- `vercel.json`: configuración del despliegue integrado.
+- `package.json`: gestión centralizada de dependencias.
+
+El frontend y el backend se despliegan dentro de un único proyecto de Vercel, manteniendo la separación de responsabilidades.
+
+El archivo `server/.env` y la carpeta `node_modules` se excluyen del repositorio mediante `.gitignore`.
+
 
 ## Diseño de la interfaz
 
@@ -164,8 +176,7 @@ La interfaz combina CSS personalizado y clases de utilidad de Tailwind CSS.
 - Node.js.
 - npm.
 - Git.
-- Visual Studio Code.
-- Extensión Live Server.
+- Visual Studio Code (recomendado).
 
 ### 1. Clonar el repositorio
 
@@ -174,56 +185,47 @@ git clone https://github.com/melisaburgos/TaskFlow.git
 cd TaskFlow
 ```
 
-### 2. Instalar las dependencias del frontend
+### 2. Instalar las dependencias
 
 ```bash
 npm install
 ```
 
-### 3. Compilar Tailwind CSS
+### 3. Configurar las variables de entorno
 
 ```bash
-npx @tailwindcss/cli -i ./tailwind-input.css -o ./tailwind.css
+cp server/.env.example server/.env
 ```
 
-### 4. Instalar las dependencias del backend
+El puerto predeterminado es 3000.
+El archivo `.env` está excluido de GitHub.
+
+### 4. Iniciar la aplicación
 
 ```bash
-cd server
-npm install
+npm start
 ```
 
-### 5. Configurar las variables de entorno
-
-Crear un archivo `.env` dentro de la carpeta `server` con el siguiente contenido:
-
-```env
-PORT=3000
-```
-
-La configuración se carga mediante dotenv y se valida antes de iniciar el servidor.
-
-### 6. Iniciar el backend
-
-Desde la carpeta `server`:
+Para trabajar en modo desarrollo:
 
 ```bash
 npm run dev
 ```
 
-El servidor estará disponible en:
+### 5. Acceder a TaskFlow
 
-http://localhost:3000/api/v1/tasks
+- Aplicación: http://localhost:3000
+- API REST: http://localhost:3000/api/v1/tasks
 
-### 7. Iniciar el frontend
+Express sirve el frontend y el backend desde el mismo servidor. No es necesario utilizar Live Server.
 
-Abrir `index.html` mediante la extensión Live Server de Visual Studio Code.
+### Compilar Tailwind CSS (opcional)
 
-Dirección habitual:
+Si se modifican los estilos:
 
-http://127.0.0.1:5500/index.html
-
-El frontend y el backend deben permanecer activos simultáneamente.
+```bash
+npx @tailwindcss/cli -i ./tailwind-input.css -o ./public/tailwind.css
+```
 
 ## API REST
 
@@ -326,7 +328,7 @@ Ejemplo de respuesta HTTP 500:
 
 ## Comunicación asíncrona
 
-La comunicación con el servidor se centraliza en `src/api/client.js` mediante Fetch API.
+La comunicación con el servidor se centraliza en `public/src/api/client.js` mediante Fetch API.
 
 Las funciones asíncronas utilizan `async` y `await` para gestionar las peticiones y sus respuestas.
 
@@ -342,15 +344,17 @@ Si la creación de una tarea falla, el formulario conserva los datos introducido
 
 ## Almacenamiento de datos
 
-En esta fase se ha eliminado LocalStorage como mecanismo de almacenamiento.
+En la Fase 3 se ha sustituido LocalStorage por una API REST desarrollada con Node.js y Express.
 
-Las tareas se almacenan temporalmente en memoria en el backend.
+Las tareas se almacenan temporalmente en un array en memoria gestionado por la capa de servicios, siguiendo los requisitos de persistencia simulada de la actividad.
 
-La información se conserva al recargar la página mientras el servidor permanece activo.
+En el entorno local, los datos se conservan mientras el servidor permanece activo.
 
-Al reiniciar o detener el servidor, los datos almacenados se pierden.
+En Vercel, el backend se ejecuta mediante funciones serverless. Las instancias pueden reiniciarse o cambiar entre peticiones, por lo que las tareas pueden perderse incluso al recargar la página.
 
-Actualmente no se utiliza una base de datos persistente.
+Actualmente no se utiliza una base de datos real. La arquitectura por capas permite incorporar un sistema de almacenamiento persistente en futuras fases sin rehacer la aplicación.
+
+Esta limitación es propia del almacenamiento temporal en memoria y no impide que el frontend y el backend funcionen desde Vercel sin necesidad de ejecutar un servidor local.
 
 ## Accesibilidad
 
@@ -392,7 +396,7 @@ Documentación:
 | Cambio de estado | Correcto |
 | Buscador y filtros | Correcto |
 | Estadísticas y progreso | Correcto |
-| Conservación de datos tras recarga | Correcto |
+| Conservación de datos tras recarga en local | Correcto |
 | Eliminación de tareas | Correcto |
 | Desconexión del servidor | Correcto |
 | Recuperación de la conexión | Correcto |
@@ -401,25 +405,47 @@ Documentación:
 
 Los errores HTTP 400 y 500 del frontend se han comprobado mediante simulaciones controladas. El código temporal utilizado para estas pruebas se retira de la versión definitiva.
 
-## Despliegue
+
+### Pruebas finales de integración y despliegue
+
+Pruebas realizadas el 9 de diciembre de 2026 tras integrar el frontend y el backend en un único proyecto de Vercel.
+
+| Prueba | Resultado |
+|--------|-----------|
+| Ejecución mediante npm start | Correcto |
+| Creación de tareas tras la reorganización | Correcto |
+| Título vacío | HTTP 400 - Correcto |
+| Descripción no válida | HTTP 400 - Correcto |
+| Prioridad no válida | HTTP 400 - Correcto |
+| Despliegue Preview en Vercel | Correcto |
+| Funcionamiento sin servidor local | Correcto |
+| Comunicación entre frontend y API | Correcto |
+| Persistencia entre instancias de Vercel | No garantizada |
+
+Las validaciones del backend se han comprobado mediante curl.
+
+El almacenamiento en memoria cumple el objetivo de persistencia simulada de esta fase, pero no garantiza la conservación definitiva de los datos.
+
 
 ## Despliegue y acceso a la aplicación
 
-| Entorno | Dirección | Descripción |
-|---------|-----------|-------------|
-| Producción — Vercel | [TaskFlow](https://taskflow-sigma-liard.vercel.app) | Versión pública anterior operativa |
-| Frontend local | http://127.0.0.1:5500/index.html | Interfaz actualizada de la Fase 3 |
-| Backend local | http://localhost:3000/api/v1/tasks | API REST desarrollada con Node.js y Express |
+TaskFlow utiliza un único proyecto de Vercel para alojar el frontend y el backend desarrollado con Node.js y Express.
 
-La versión pública de Vercel permanece operativa mientras se continúa desarrollando la arquitectura cliente-servidor.
+| Recurso | Dirección |
+|---------|-----------|
+| Aplicación | [TaskFlow](https://taskflow-sigma-liard.vercel.app) |
+| API REST | [Consultar tareas](https://taskflow-sigma-liard.vercel.app/api/v1/tasks) |
+| Repositorio | [GitHub](https://github.com/melisaburgos/TaskFlow) |
+| Desarrollo local | http://localhost:3000 |
+| API local | http://localhost:3000/api/v1/tasks |
 
-La publicación automática en el dominio de producción se ha desactivado para evitar que los cambios en desarrollo afecten a la versión pública.
+La comunicación con la API se realiza mediante una ruta relativa (`/api/v1/tasks`), lo que permite utilizar el mismo código tanto en local como en Vercel.
 
-Para ejecutar la versión de la Fase 3 es necesario iniciar el backend mediante `npm run dev` y el frontend mediante Live Server.
+El despliegue integrado elimina la necesidad de mantener un servidor local activo para utilizar la aplicación desde Internet.
 
-La publicación de la nueva versión completa se realizará cuando el backend esté preparado para su despliegue en Internet.
+La configuración del despliegue se gestiona mediante el archivo `vercel.json`.
 
-
+En esta fase, el almacenamiento de tareas es temporal en memoria y no se garantiza su conservación entre instancias del servidor.
 
 ## Documentación de referencia
 
